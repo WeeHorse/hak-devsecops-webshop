@@ -157,7 +157,7 @@ export function createApp(db) {
     const ticket = db.prepare(`
       SELECT id, userId, subject, message, status
       FROM supportTickets WHERE id = ?
-    `).get(req.params.id);
+    `).get(req.params.id); //       # AND userId = ? , req.session.userId
     if (!ticket) {
       return res.status(404).json({ error: 'Ärendet finns inte.' });
     }
@@ -167,7 +167,7 @@ export function createApp(db) {
   app.post('/api/support-tickets', requireLogin, (req, res) => {
     const { subject, message } = req.body ?? {};
     if (typeof subject !== 'string' || typeof message !== 'string' ||
-        !subject.trim() || !message.trim()) {
+      !subject.trim() || !message.trim()) {
       return res.status(400).json({ error: 'Ange ämne och meddelande.' });
     }
 
