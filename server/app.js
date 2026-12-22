@@ -169,15 +169,13 @@ export function createApp(db) {
     res.json(tickets);
   });
 
-  // Deliberately missing the ownership check for the access-control lesson.
-  // Never deploy this version or use it with real customer data.
   app.get('/api/support-tickets/:id', requireLogin, (req, res) => {
     const ticket = db.prepare(`
       SELECT id, userId, subject, message, status
-      FROM supportTickets WHERE id = ?
-    `).get(req.params.id); //       # AND userId = ? , req.session.userId
+      FROM supportTickets WHERE id = ? AND userId = ?
+    `).get(req.params.id, req.session.userId);
     if (!ticket) {
-      return res.status(404).json({ error: 'Ärendet finns inte.' });
+      return res.status(403).json({ error: 'Du har inget ärende med detta id.' });
     }
     res.json(ticket);
   });
