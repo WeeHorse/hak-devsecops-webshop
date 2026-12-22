@@ -108,16 +108,16 @@ export function createApp(db) {
 
     if (!isValidQuantity(quantity)) return sendInvalidQuantity(res);
     if (!Number.isInteger(productId) || !db.prepare('SELECT id FROM products WHERE id = ?').get(productId)) {
-      return res.status(400).json({ error: 'Produkten finns inte.' });
+      return response.status(400).json({ error: 'Produkten finns inte.' });
     }
 
-    const { cartId } = req.params;
+    const { cartId } = request.params;
     const existingItem = db.prepare('SELECT quantity FROM cartItems WHERE cartId = ? AND productId = ?')
       .get(cartId, productId);
     const newQuantity = (existingItem?.quantity ?? 0) + quantity;
 
     if (!isValidQuantity(newQuantity)) {
-      return res.status(400).json({ error: `Du kan ha högst ${MAX_QUANTITY} av varje produkt.` });
+      return response.status(400).json({ error: `Du kan ha högst ${MAX_QUANTITY} av varje produkt.` });
     }
 
     // The question marks keep data apart from the SQL code (prevents SQL injection)
