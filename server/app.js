@@ -4,6 +4,7 @@ import express from 'express';
 import session from 'express-session';
 import { requireCartOwner, requireLogin } from './access.js';
 import { verifyPassword } from './passwords.js';
+import { calculateTotal } from './cart/cart-total.js';
 
 const MAX_QUANTITY = 99;
 const publicFolder = fileURLToPath(new URL('../public', import.meta.url));
@@ -233,7 +234,7 @@ export function createApp(db) {
       ORDER BY products.id
     `).all(cartId);
 
-    const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const total = calculateTotal(items);
     return { id: Number(cartId), items, total };
   }
 
