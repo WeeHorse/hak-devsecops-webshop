@@ -14,6 +14,12 @@ export function createApp(db) {
   app.disable('x-powered-by');
   app.use(express.json());
 
+  // middleware syntax
+  // app.use(function (request, response, next) {
+  //   response.header('easterEgg') = "Kilroy was here"
+  //   next()
+  // })
+
   // Sessions are kept in memory (the default MemoryStore). That is simple, but
   // everyone is logged out on restart, and it is not meant for production.
   app.use(session({
@@ -88,9 +94,16 @@ export function createApp(db) {
     });
   });
 
-  app.post('/api/carts/:cartId/items', (req, res) => {
+
+  // url: http://localhost:3000/3/items
+  // body: {"productId":3, "quantity":2}
+
+  app.post('/api/carts/:cartId/items', (request, response) => {
     // Only productId and quantity are used. A price from the client is ignored.
-    const { productId, quantity } = req.body ?? {};
+    const { productId, quantity } = request.body ?? {};
+
+    // var productId = request.body.productId
+    // var quantity = request.body.quantity
 
     if (!isValidQuantity(quantity)) return sendInvalidQuantity(res);
     if (!Number.isInteger(productId) || !db.prepare('SELECT id FROM products WHERE id = ?').get(productId)) {
@@ -112,8 +125,13 @@ export function createApp(db) {
       ON CONFLICT (cartId, productId) DO UPDATE SET quantity = excluded.quantity
     `).run(cartId, productId, newQuantity);
 
-    res.status(201).json(getCart(cartId));
+    response
+      .status(201) // HTTP-kod 201 = CREATED 
+      .json(getCart(cartId)
+      ); // skickar med varukorgen i svaret
+
   });
+
 
   // Sets a new quantity. Use DELETE to remove a product, not quantity 0.
   app.put('/api/carts/:cartId/items/:productId', (req, res) => {
